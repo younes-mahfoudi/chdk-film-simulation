@@ -14,6 +14,23 @@ vignettage.
 > État : le module compile et son calcul est vérifié sur PC, bit pour bit. Les premiers essais sur
 > l'appareil sont en cours ; le rendu sera calé sur l'appareil avec une charte de couleurs (phase 2).
 
+## Autres compacts Canon
+
+Le module n'est pas limité à l'IXUS 750 : il gère les RAW 10, 12 et 14 bits et les quatre ordres de
+couleurs de capteur (RGGB, GRBG, GBRG, BGGR), soit les **164 modèles** du portage CHDK 1.7.0
+(liste : [`chdk_ixus750/MODELES-CHDK.txt`](chdk_ixus750/MODELES-CHDK.txt)). Seul l'IXUS 750 a
+été essayé sur un vrai appareil ; pour les autres, c'est à tester.
+
+Pour un autre modèle (son nom CHDK, par ex. `g12`, et ses versions de firmware) :
+
+1. Profils : `cd filmlab && uv run python tools/make_film_profiles.py --chdk-src CHDK --platform g12 --check`
+   (fichiers dans `filmlab/out/film_profiles/g12/`, à copier dans `CHDK/FILMS/` sur la carte).
+   Chaque profil contient le nom du modèle : le module n'affiche que ceux faits pour l'appareil.
+2. CHDK + module : `PLATFORM=g12 VERSIONS=100g chdk_ixus750/build.sh`.
+
+Les profils sont calculés avec la matrice couleur que CHDK fournit pour chaque modèle et une
+approximation du traitement Canon ; un calibrage avec une charte de couleurs les rendra plus justes.
+
 ## Comment ça marche
 
 1. **Modèle de pellicule (sur PC, `filmlab/`)** : à partir des données publiées des pellicules
@@ -33,17 +50,19 @@ vignettage.
 | `PLAN-simulation-film-IXUS750.md` | Plan de développement en 8 phases |
 | `filmlab/` | Modèle de pellicule en Python, outils de génération et de vérification |
 | `chdk_ixus750/film_module/` | Module CHDK (C), intégration dans les sources CHDK, test PC |
-| `chdk_ixus750/films/` | Profils `.FLM` prêts pour la carte (`CHDK/FILMS/`) |
+| `chdk_ixus750/films/` | Profils `.FLM` de l'IXUS 750, prêts pour la carte (`CHDK/FILMS/`) |
+| `chdk_ixus750/MODELES-CHDK.txt` | Modèles CHDK et caractéristiques de leur capteur |
 | `chdk_ixus750/courbes/` | Version 0 : courbes CHDK par canal (`CHDK/CURVES/`) |
 | `chdk_ixus750/INSTALLATION-ET-TEST.md` | Installation sur l'appareil et protocole de test |
 
 ## Compiler
 
 - Profils : `cd filmlab && uv run python tools/make_film_profiles.py --check`
-- Test du code C contre Python : compiler `chdk_ixus750/film_module/test/test_film.c` avec gcc,
-  puis `uv run python tools/check_c_module.py test_film.exe`
+- Test du code C contre Python (10, 12 et 14 bits, 4 ordres de couleurs) : compiler
+  `chdk_ixus750/film_module/test/test_film.c` avec gcc, puis
+  `uv run python tools/check_c_module.py test_film.exe`
 - CHDK + module : `chdk_ixus750/build.sh` (voir les variables en tête du script : sources CHDK 1.7.0
-  et compilateur GNU Arm Embedded 10.3)
+  et compilateur GNU Arm Embedded 10.3 ; `PLATFORM` pour un autre modèle)
 
 ## Licences
 

@@ -44,7 +44,7 @@ Fidélité mesurée face au modèle complet (sans grain) : ΔE2000 moyen 0,4 (mi
 
 ## Profils pour l'appareil
 
-- `tools/make_film_profiles.py` : profils FRW1 du module CHDK « Film » (domaine RAW, table 3D 17³),
+- `tools/make_film_profiles.py` : profils FRW2 du module CHDK « Film », pour n'importe quel modèle CHDK (`--chdk-src`, `--platform`, `--list`) (domaine RAW, table 3D 17³),
   avec vérification de fidélité (`--check`). Code : `src/filmlab/rawprofile.py`.
 - `tools/check_c_module.py` : compare le code C du module à la référence Python, bit pour bit.
 - `tools/make_chdk_curves.py` : courbes CHDK par canal (version 0, sans module).

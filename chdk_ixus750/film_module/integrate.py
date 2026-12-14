@@ -71,7 +71,8 @@ module_handler_t h_film =
 
 static int module_film_load()
 {{
-    if (camera_sensor.bits_per_pixel == 10)
+    if (camera_sensor.bits_per_pixel == 10 || camera_sensor.bits_per_pixel == 12
+        || camera_sensor.bits_per_pixel == 14)
         return module_load(&h_film);
     return 0;
 }}

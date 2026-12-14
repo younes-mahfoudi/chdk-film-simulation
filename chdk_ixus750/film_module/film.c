@@ -1,8 +1,9 @@
 /*
  * Module CHDK "Film" : simulation de pellicule (Kodak, Fuji...) dans l'appareil.
  *
- * Applique un profil de pellicule (fichiers .FLM du dossier A/CHDK/FILMS) au RAW 10 bits, juste avant que
- * l'appareil fabrique le JPEG (meme crochet que les courbes CHDK).
+ * Applique un profil de pellicule (fichiers .FLM du dossier A/CHDK/FILMS) au RAW (10, 12 ou 14 bits),
+ * juste avant que l'appareil fabrique le JPEG (meme crochet que les courbes CHDK).
+ * Seuls les profils generes pour ce modele (meme nom de plateforme CHDK) sont proposes.
  * Le calcul lui-meme est dans film_core.h (verifie bit pour bit contre filmlab).
  */
 #include "camera_info.h"
@@ -52,10 +53,15 @@ static void film_scan()
         sprintf(path, "%s/%s", FILM_DIR, de->d_name);
         f = fopen(path, "rb");
         if (!f) continue;
-        if (fread(head, 1, FILM_HEADER, f) == FILM_HEADER && film_header_n(head)) ok = 1;
+        if (fread(head, 1, FILM_HEADER, f) == FILM_HEADER && film_header_n(head)
+            && film_header_bpp(head) == camera_sensor.bits_per_pixel)
+        {
+            head[FILM_HEADER - 1] = 0;
+            ok = strcmp((char *)head + 48, camera_info.platform) == 0;
+        }
         fclose(f);
         if (!ok) continue;
-        head[FILM_HEADER - 1] = 0;
+        head[39] = 0;
         // insertion triee par nom de fichier
         for (i = film_n; i > 0 && strcmp(film_files[i - 1], de->d_name) > 0; i--)
         {
@@ -80,7 +86,7 @@ static void film_free()
 static int film_load(int idx)
 {
     char path[64];
-    unsigned char head[8];
+    unsigned char head[FILM_HEADER];
     FILE *f;
     int n, size;
 
@@ -92,7 +98,7 @@ static int film_load(int idx)
     sprintf(path, "%s/%s", FILM_DIR, film_files[idx]);
     f = fopen(path, "rb");
     if (!f) return 0;
-    if (fread(head, 1, 8, f) != 8 || (n = film_header_n(head)) == 0) { fclose(f); return 0; }
+    if (fread(head, 1, FILM_HEADER, f) != FILM_HEADER || (n = film_header_n(head)) == 0) { fclose(f); return 0; }
     fclose(f);
 
     size = film_profile_size(n);
@@ -114,9 +120,11 @@ static int film_load(int idx)
 
 void film_apply()
 {
-    int t0, *vcol = 0;
+    int t0, *vcol = 0, cfa[4], c;
 
-    if (!conf.film_enable || camera_sensor.bits_per_pixel != 10) return;
+    if (!conf.film_enable) return;
+    if (camera_sensor.bits_per_pixel != 10 && camera_sensor.bits_per_pixel != 12
+        && camera_sensor.bits_per_pixel != 14) return;
     if (!film_load(conf.film_index)) { last_ms = -1; return; }
 
     if (conf.film_vignette)
@@ -124,9 +132,13 @@ void film_apply()
         vcol = malloc(sizeof(int) * (camera_sensor.raw_rowpix / 2));
         if (!vcol) { last_ms = -1; return; }
     }
+    // position de R, G1, G2, B dans le carre 2x2 (x + 2*y)
+    for (c = 0; c < 4; c++)
+        cfa[c] = camera_sensor.cfa_offsets[c][0] + 2 * camera_sensor.cfa_offsets[c][1];
     t0 = get_tick_count();
     film_process((unsigned char *)get_raw_image_addr(), camera_sensor.raw_rowlen,
-                 camera_sensor.raw_rows, camera_sensor.raw_rowpix, camera_sensor.black_level,
+                 camera_sensor.raw_rows, camera_sensor.raw_rowpix, camera_sensor.bits_per_pixel,
+                 camera_sensor.black_level, camera_sensor.white_level, cfa,
                  &prof, conf.film_grain & 3, conf.film_vignette & 3, (unsigned)t0, vcol);
     last_ms = get_tick_count() - t0;
     if (vcol) free(vcol);
@@ -189,7 +201,7 @@ ModuleInfo _module_info =
     ANY_PLATFORM_ALLOWED,       // Specify platform dependency
 
     (int32_t)"Film simulation (dll)",
-    MTYPE_EXTENSION,            // Simulation de pellicule sur le RAW 10 bits
+    MTYPE_EXTENSION,            // Simulation de pellicule sur le RAW
 
     &_libfilm.base,
 

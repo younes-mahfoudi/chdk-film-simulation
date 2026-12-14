@@ -1,4 +1,4 @@
-Profils pellicule pour l'IXUS 750 (CHDK), dérivés des profils spektrafilm
+Profils pellicule pour le module CHDK « Film », dérivés des profils spektrafilm
 d'Andrea Volpato : https://github.com/andreavolpato/spektrafilm
 
 Licence : CC BY-SA 4.0 (voir SPEKTRAFILM_LICENSE.txt), avec attribution.
@@ -6,5 +6,6 @@ Ces fichiers encodent le contenu des profils originaux (modèle de pellicule
 et de tirage) ; ils restent sous la même licence.
 
 Générés par filmlab :
-  films/*.FLM   -> filmlab/tools/make_film_profiles.py  (module CHDK « Film »)
+  films/*.FLM   -> filmlab/tools/make_film_profiles.py  (module CHDK « Film », IXUS 750 ;
+                   pour un autre modèle : --chdk-src ... --platform <modèle>)
   courbes/*.CV  -> filmlab/tools/make_chdk_curves.py    (courbes CHDK, version 0)
