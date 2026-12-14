@@ -1,6 +1,6 @@
-# Compacts Canon pris en charge par CHDK : caractéristiques du capteur
-# (lues dans platform/<modèle>/platform_camera.h, CHDK 1.7.0, par make_film_profiles.py --list)
-# modèle                 RAW      ordre des couleurs   noir   blanc
+# Canon compacts supported by CHDK: sensor characteristics
+# (read from platform/<model>/platform_camera.h, CHDK 1.7.0, by make_film_profiles.py --list)
+# model                  RAW      colour order         black  white
 a1000                    12 bits  RGGB                 127    4095
 a1100                    12 bits  GBRG                 127    4095
 a1200                    12 bits  GBRG                 127    4095

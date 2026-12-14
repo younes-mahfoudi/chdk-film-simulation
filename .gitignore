@@ -11,6 +11,6 @@ filmlab/out/
 filmlab/test_images/portrait.jpg
 
 # Binaires : paquets CHDK compilés, contenu prêt pour la carte, test PC compilé
-chdk_ixus750/*.zip
-chdk_ixus750/carte-*/
-chdk_ixus750/film_module/test/*.exe
+chdk/*.zip
+chdk/carte-*/
+chdk/film_module/test/*.exe

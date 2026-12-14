@@ -1,4 +1,4 @@
-Les profils de ce dossier proviennent du projet spektrafilm (Andrea Volpato)
+The profiles in this folder come from the spektrafilm project (Andrea Volpato)
 https://github.com/andreavolpato/spektrafilm
-Licence CC BY-SA 4.0 (voir SPEKTRAFILM_LICENSE.txt). Non modifiés.
-Tout profil dérivé (LUT, profil compact pour l appareil) reste sous CC BY-SA 4.0 avec attribution.
+Licence CC BY-SA 4.0 (see SPEKTRAFILM_LICENSE.txt). Unmodified.
+Any derived profile (LUT, compact camera profile) remains under CC BY-SA 4.0 with attribution.

@@ -1,83 +1,90 @@
-# Simulation de pellicule dans un Canon IXUS 750
+# CHDK film simulation
 
-Un Canon Digital IXUS 750 (PowerShot SD550, 2005) qui photographie « en Kodak Gold » directement
-dans l'appareil, sans retouche sur ordinateur.
+In-camera film simulation for Canon compact cameras: shoot "on Kodak Gold" directly in the camera,
+with no editing on a computer afterwards.
 
-Le projet ajoute à [CHDK](https://chdk.fandom.com/wiki/CHDK) (le logiciel libre qui se charge depuis
-la carte SD des compacts Canon) un module **« Film »** : un menu où l'on choisit une pellicule, et un
-calcul appliqué à l'image brute du capteur juste avant que l'appareil fabrique le JPEG.
+The project adds a **"Film"** module to [CHDK](https://chdk.fandom.com/wiki/CHDK) (the free
+add-on that runs from the SD card of Canon compacts): a menu to pick a film stock, and a process
+applied to the raw sensor image just before the camera builds the JPEG.
 
-Pellicules disponibles : Kodak Gold 200, Kodak UltraMax 400, Kodak Portra 160 et 400, Kodak Ektar 100,
-Fuji Superia 400, Fuji C200, Fuji Pro 400H. Réglages : grain (Off / Léger / Normal / Fort) et
-vignettage.
+It was developed on a Canon Digital IXUS 750 (PowerShot SD550, 2005) and supports every Canon
+compact in CHDK 1.7.0.
 
-> État : le module compile et son calcul est vérifié sur PC, bit pour bit. Les premiers essais sur
-> l'appareil sont en cours ; le rendu sera calé sur l'appareil avec une charte de couleurs (phase 2).
+Film stocks: Kodak Gold 200, Kodak UltraMax 400, Kodak Portra 160 and 400, Kodak Ektar 100,
+Fuji Superia 400, Fuji C200, Fuji Pro 400H. Settings: grain (Off / Light / Normal / Strong) and
+vignetting.
 
-## Autres compacts Canon
+> Status: the module builds and its processing is verified bit-exact on PC. First tests on the
+> IXUS 750 are under way; the rendering will be tuned on the camera with a colour chart (phase 2).
+> The in-camera menu is currently in French.
 
-Le module n'est pas limité à l'IXUS 750 : il gère les RAW 10, 12 et 14 bits et les quatre ordres de
-couleurs de capteur (RGGB, GRBG, GBRG, BGGR), soit les **164 modèles** du portage CHDK 1.7.0
-(liste : [`chdk_ixus750/MODELES-CHDK.txt`](chdk_ixus750/MODELES-CHDK.txt)). Seul l'IXUS 750 a
-été essayé sur un vrai appareil ; pour les autres, c'est à tester.
+## Supported cameras
 
-Pour un autre modèle (son nom CHDK, par ex. `g12`, et ses versions de firmware) :
+The module handles 10-, 12- and 14-bit RAW and all four sensor colour orders (RGGB, GRBG, GBRG,
+BGGR), i.e. the **164 models** of CHDK 1.7.0 (list: [`chdk/CHDK-MODELS.txt`](chdk/CHDK-MODELS.txt)).
+Only the IXUS 750 has been tried on a real camera; other models still need testing — feedback is
+welcome.
 
-1. Profils : `cd filmlab && uv run python tools/make_film_profiles.py --chdk-src CHDK --platform g12 --check`
-   (fichiers dans `filmlab/out/film_profiles/g12/`, à copier dans `CHDK/FILMS/` sur la carte).
-   Chaque profil contient le nom du modèle : le module n'affiche que ceux faits pour l'appareil.
-2. CHDK + module : `PLATFORM=g12 VERSIONS=100g chdk_ixus750/build.sh`.
+For another model (its CHDK name, e.g. `g12`, and its firmware versions):
 
-Les profils sont calculés avec la matrice couleur que CHDK fournit pour chaque modèle et une
-approximation du traitement Canon ; un calibrage avec une charte de couleurs les rendra plus justes.
+1. Profiles: `cd filmlab && uv run python tools/make_film_profiles.py --chdk-src CHDK --platform g12 --check`
+   (output in `filmlab/out/film_profiles/g12/`; copy to `CHDK/FILMS/` on the card).
+   Each profile stores the model name: the module only lists profiles made for that camera.
+2. CHDK + module: `PLATFORM=g12 VERSIONS=100g chdk/build.sh`.
 
-## Comment ça marche
+Profiles are computed from the colour matrix CHDK provides for each model and an approximation of
+Canon's processing; calibrating with a colour chart will make them more accurate.
 
-1. **Modèle de pellicule (sur PC, `filmlab/`)** : à partir des données publiées des pellicules
-   (sensibilités spectrales, courbes de densité, coupleurs entre couches) et du papier de tirage,
-   on simule toute la chaîne : exposition du négatif, développement, grain, tirage sur papier.
-2. **Profil pour l'appareil** : le modèle est réduit à une table 3D (17³) qui transforme directement
-   le RAW du capteur, en tenant compte de la chaîne de traitement Canon (balance des blancs, matrice
-   couleur, contraste). Un profil = un fichier `.FLM` de 32 Ko.
-3. **Module CHDK (`chdk_ixus750/film_module/`)** : calcul entier (le processeur ARM946 n'a pas de
-   calcul flottant) par carré de 2×2 pixels : table 3D, grain, vignettage. Le même code C est
-   compilé sur PC et comparé à la référence Python.
+## How it works
 
-## Structure
+1. **Film model (on PC, `filmlab/`)**: from published film data (spectral sensitivities, density
+   curves, inter-layer couplers) and print paper data, the whole chain is simulated: negative
+   exposure, development, grain, printing on paper.
+2. **Camera profile**: the model is reduced to a 3D lookup table (17³) that transforms the sensor
+   RAW directly, taking Canon's processing into account (white balance, colour matrix, contrast).
+   One profile = one 32 KB `.FLM` file.
+3. **CHDK module (`chdk/film_module/`)**: integer-only processing (the ARM946 has no floating-point
+   unit) on each 2×2 pixel block: 3D table, grain, vignetting. The same C code is compiled on PC and
+   compared against the Python reference.
 
-| Dossier | Contenu |
+## Layout
+
+| Path | Contents |
 |---|---|
-| `PLAN-simulation-film-IXUS750.md` | Plan de développement en 8 phases |
-| `filmlab/` | Modèle de pellicule en Python, outils de génération et de vérification |
-| `chdk_ixus750/film_module/` | Module CHDK (C), intégration dans les sources CHDK, test PC |
-| `chdk_ixus750/films/` | Profils `.FLM` de l'IXUS 750, prêts pour la carte (`CHDK/FILMS/`) |
-| `chdk_ixus750/MODELES-CHDK.txt` | Modèles CHDK et caractéristiques de leur capteur |
-| `chdk_ixus750/courbes/` | Version 0 : courbes CHDK par canal (`CHDK/CURVES/`) |
-| `chdk_ixus750/INSTALLATION-ET-TEST.md` | Installation sur l'appareil et protocole de test |
+| `ROADMAP.md` | Development plan in 8 phases |
+| `filmlab/` | Python film model, generation and verification tools |
+| `chdk/film_module/` | CHDK module (C), integration into the CHDK sources, PC test |
+| `chdk/films/` | IXUS 750 `.FLM` profiles, ready for the card (`CHDK/FILMS/`) |
+| `chdk/CHDK-MODELS.txt` | CHDK models and their sensor characteristics |
+| `chdk/curves/` | Version 0: per-channel CHDK curves (`CHDK/CURVES/`) |
+| `chdk/INSTALL.md` | Installing on the camera and test protocol |
 
-## Compiler
+## Building
 
-- Profils : `cd filmlab && uv run python tools/make_film_profiles.py --check`
-- Test du code C contre Python (10, 12 et 14 bits, 4 ordres de couleurs) : compiler
-  `chdk_ixus750/film_module/test/test_film.c` avec gcc, puis
+- Profiles: `cd filmlab && uv run python tools/make_film_profiles.py --check`
+- Test the C code against Python (10, 12 and 14 bits, 4 colour orders): compile
+  `chdk/film_module/test/test_film.c` with gcc, then
   `uv run python tools/check_c_module.py test_film.exe`
-- CHDK + module : `chdk_ixus750/build.sh` (voir les variables en tête du script : sources CHDK 1.7.0
-  et compilateur GNU Arm Embedded 10.3 ; `PLATFORM` pour un autre modèle)
+- CHDK + module: `chdk/build.sh` (see the variables at the top of the script: CHDK 1.7.0 sources
+  and GNU Arm Embedded 10.3 compiler; `PLATFORM` for another model)
+
+Prebuilt packages for the IXUS 750 are in the
+[Releases](https://github.com/younes-mahfoudi/chdk-film-simulation/releases).
 
 ## Licences
 
-| Partie | Licence |
+| Part | Licence |
 |---|---|
-| Module CHDK (`chdk_ixus750/film_module/`) | GPL-2.0, comme CHDK (`LICENSE` du dossier) |
-| `filmlab/` (code Python) | GPL-3.0-or-later (`filmlab/LICENSE`), le modèle s'inspirant de spektrafilm (GPLv3) |
-| Profils de pellicule (`filmlab/data/profiles/`, `chdk_ixus750/films/`, `chdk_ixus750/courbes/`) | CC BY-SA 4.0, données de [spektrafilm](https://github.com/andreavolpato/spektrafilm) (Andrea Volpato) |
+| CHDK module (`chdk/film_module/`) | GPL-2.0, like CHDK (`LICENSE` in that folder) |
+| `filmlab/` (Python code) | GPL-3.0-or-later (`filmlab/LICENSE`); the model is based on spektrafilm (GPLv3) |
+| Film profiles (`filmlab/data/profiles/`, `chdk/films/`, `chdk/curves/`) | CC BY-SA 4.0, data from [spektrafilm](https://github.com/andreavolpato/spektrafilm) (Andrea Volpato) |
 
-Les paquets CHDK compilés (binaires) ne sont pas dans le dépôt. S'ils sont distribués, la GPL de
-CHDK s'applique : les sources sont celles de CHDK 1.7.0 plus `chdk_ixus750/film_module/`.
+Compiled CHDK packages (binaries) are not in the repository. When distributed, CHDK's GPL applies:
+the sources are CHDK 1.7.0 plus `chdk/film_module/`.
 
-## Crédits
+## Credits
 
-- [CHDK](https://chdk.fandom.com/wiki/CHDK) et le portage IXUS 750 / SD550, par la communauté CHDK
-- [spektrafilm](https://github.com/andreavolpato/spektrafilm), d'Andrea Volpato : données et méthode
-  de simulation des pellicules et papiers
-- [colour-science](https://www.colour-science.org/) pour les calculs colorimétriques
+- [CHDK](https://chdk.fandom.com/wiki/CHDK) and its camera ports, by the CHDK community
+- [spektrafilm](https://github.com/andreavolpato/spektrafilm) by Andrea Volpato: film and paper data
+  and simulation method
+- [colour-science](https://www.colour-science.org/) for colorimetric computations
