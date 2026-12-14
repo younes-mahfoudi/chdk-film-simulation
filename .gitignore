@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+*.egg-info/
+
+# Sorties générées par filmlab (recalculables)
+filmlab/out/
+
+# Image de test dérivée de l'exemple spektrafilm (licence non précisée) : à régénérer
+filmlab/test_images/portrait.jpg
+
+# Binaires : paquets CHDK compilés, contenu prêt pour la carte, test PC compilé
+chdk_ixus750/*.zip
+chdk_ixus750/carte-*/
+chdk_ixus750/film_module/test/*.exe
