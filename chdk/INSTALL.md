@@ -98,28 +98,27 @@ Profiles carry the camera model and sensor format: the module only lists profile
 camera it runs on. Profiles from v0.1.0 (FRW1 format) are no longer supported — update CHDK and the
 profiles together.
 
-**Usage:** Print/Share (ALT) → MENU → Enhanced Photo Operations → **Simulation pellicule**
-(the menu is currently in French):
+**Usage:** Print/Share (ALT) → MENU → Enhanced Photo Operations → **Film simulation**:
 
 | Menu item | Meaning |
 |---|---|
-| Activer | Enable: yes / no |
-| Pellicule | Film stock: Kodak Gold 200, Kodak UltraMax 400, Kodak Portra 160 / 400, Kodak Ektar 100, Fuji Superia 400, Fuji C200, Fuji Pro 400H (left/right arrows) |
-| Grain | Off / Leger (light) / Normal / Fort (strong) |
-| Vignettage | Vignetting: Off / Leger (light) / Moyen (medium) / Fort (strong) |
-| Dernier calcul | Processing time of the last photo (ms), or "erreur" if the profile could not be read |
+| Enable | Yes / No |
+| Film stock | Kodak Gold 200, Kodak UltraMax 400, Kodak Portra 160 / 400, Kodak Ektar 100, Fuji Superia 400, Fuji C200, Fuji Pro 400H (left/right arrows) |
+| Grain | Off / Light / Normal / Strong |
+| Vignetting | Off / Light / Medium / Strong |
+| Processing time | Time taken by the last photo (ms), or "error" if the profile could not be read |
 
-The setting is remembered. To shoot normally: **Activer = No**.
+The setting is remembered. To shoot normally: **Enable = No**.
 Do not enable "Custom curves" at the same time (the two effects would add up).
 
 **First test:**
 1. Enable, choose Kodak Gold 200, Grain Normal, Vignetting Off.
 2. Take a photo and wait for it to be saved.
-3. Go back into the menu and note "Dernier calcul" (time added per photo).
-4. Take the same photo again with Activer = No, for comparison.
+3. Go back into the menu and note "Processing time" (time added per photo).
+4. Take the same photo again with Enable = No, for comparison.
 
 If the camera freezes: remove the battery for a few seconds, then after restarting CHDK set
-Activer = No and report the problem.
+Enable = No and report the problem.
 
 Known limits: Canon's white balance and contrast curve are modelled (the camera's DNG colour
 matrix, daylight gains), not yet measured; the rendering will be refined in phase 2 with a colour

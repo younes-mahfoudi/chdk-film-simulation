@@ -84,7 +84,6 @@ grain, fewer steps) before going further.
 - Red halation around highlights (computed on a reduced image to stay fast).
 - Orange date imprint, disposable-camera style.
 - New profiles: Tri-X 400 (black and white), etc. — each goes through phases 1 and 2.
-- English menu labels.
 
 ---
 

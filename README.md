@@ -16,7 +16,6 @@ vignetting.
 
 > Status: the module builds and its processing is verified bit-exact on PC. First tests on the
 > IXUS 750 are under way; the rendering will be tuned on the camera with a colour chart (phase 2).
-> The in-camera menu is currently in French.
 
 ## Supported cameras
 
