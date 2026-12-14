@@ -14,8 +14,23 @@ Film stocks: Kodak Gold 200, Kodak UltraMax 400, Kodak Portra 160 and 400, Kodak
 Fuji Superia 400, Fuji C200, Fuji Pro 400H. Settings: grain (Off / Light / Normal / Strong) and
 vignetting.
 
-> Status: the module builds and its processing is verified bit-exact on PC. First tests on the
-> IXUS 750 are under way; the rendering will be tuned on the camera with a colour chart (phase 2).
+## Preview
+
+<p align="center"><img src="docs/img/menu.gif" width="480" alt="Film simulation menu: Enable, Film stock, Grain, Vignetting, Processing time"></p>
+
+The menu in the camera (ALT → MENU → Enhanced Photo Operations → Film simulation); left/right
+scrolls through the stocks. *Illustration drawn from the menu's contents, not a camera screenshot.*
+
+![Tone curves of the eight film stocks](docs/img/tone-curves.png)
+
+What each stock does to a neutral grey ramp, computed with the IXUS 750 profiles exactly as the
+module does (no grain). Lifted blacks, softer or punchier midtones, and the colour cast of the
+shadows and highlights (Kodak warmer, Fuji cooler) — the strip under each chart is the rendered
+ramp. Regenerate with `filmlab/tools/make_readme_images.py`.
+
+> Status: the module runs on the IXUS 750 (about 10 s per photo before the speed-up now in v0.2.0),
+> and its processing is verified bit-exact on PC. The rendering will be tuned on the camera with a
+> colour chart (phase 2).
 
 ## Supported cameras
 
