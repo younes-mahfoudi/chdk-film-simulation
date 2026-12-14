@@ -98,7 +98,10 @@ Profiles carry the camera model and sensor format: the module only lists profile
 camera it runs on. Profiles from v0.1.0 (FRW1 format) are no longer supported — update CHDK and the
 profiles together.
 
-**Usage:** Print/Share (ALT) → MENU → Enhanced Photo Operations → **Film simulation**:
+**Usage:** Print/Share (ALT) → MENU → Enhanced Photo Operations → **Film simulation**.
+The menu follows the CHDK language (Visual settings → Language): English and French are included;
+in French it reads « Simulation pellicule », « Activer », « Pellicule », « Grain », « Vignettage »,
+« Temps de calcul ». Other languages show the English labels.
 
 | Menu item | Meaning |
 |---|---|

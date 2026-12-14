@@ -66,6 +66,8 @@ Canon's processing; calibrating with a colour chart will make them more accurate
   `uv run python tools/check_c_module.py test_film.exe`
 - CHDK + module: `chdk/build.sh` (see the variables at the top of the script: CHDK 1.7.0 sources
   and GNU Arm Embedded 10.3 compiler; `PLATFORM` for another model)
+- Speed: the processing loop is compiled in ARM mode with `-O2` and fully inlined (CHDK builds
+  modules with `-Os -fno-inline` in Thumb mode, which turned every helper into a call per pixel).
 
 Prebuilt packages for the IXUS 750 are in the
 [Releases](https://github.com/younes-mahfoudi/chdk-film-simulation/releases).

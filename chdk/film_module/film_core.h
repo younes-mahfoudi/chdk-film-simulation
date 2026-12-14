@@ -18,6 +18,10 @@
 #ifndef FILM_CORE_H
 #define FILM_CORE_H
 
+/* Les fonctions de la boucle sont forcees en ligne : CHDK compile les modules avec
+ * -fno-inline, ce qui ferait un appel de fonction par pixel. */
+#define FILM_INLINE static inline __attribute__((always_inline))
+
 #define FILM_GRAIN_BINS 256
 #define FILM_HEADER     72
 #define FILM_SHAPER_N   1025
@@ -77,7 +81,7 @@ static int film_parse(unsigned char *buf, int len, film_profile *p)
     return 1;
 }
 
-static inline unsigned film_xs32(unsigned s)
+FILM_INLINE unsigned film_xs32(unsigned s)
 {
     s ^= s << 13;
     s ^= s >> 17;
@@ -103,7 +107,7 @@ static const int film_vig_k[4] = { 0, 1200, 2000, 2800 };
         if (i >= n - 1) { i = n - 2; f = 256; } \
     } while (0)
 
-static inline void film_tetra(const film_profile *p, int cr, int cg, int cb, int *o)
+FILM_INLINE void film_tetra(const film_profile *p, int cr, int cg, int cb, int *o)
 {
     const int n = p->n;
     const int sr = n * n * 3, sg = n * 3, sb = 3;
@@ -132,7 +136,7 @@ static inline void film_tetra(const film_profile *p, int cr, int cg, int cb, int
 }
 
 /* shaper interpole : valeur RAW (noir retire) -> coordonnee Q8 */
-static inline int film_shape(const unsigned short *sh, int v, int s)
+FILM_INLINE int film_shape(const unsigned short *sh, int v, int s)
 {
     int i = v >> s, f, i1;
     if (s == 0) return sh[i];
@@ -142,7 +146,7 @@ static inline int film_shape(const unsigned short *sh, int v, int s)
 }
 
 /* ---- empaquetage CHDK : 10 bits (8 px / 10 o), 12 bits (4 px / 6 o), 14 bits (8 px / 14 o) */
-static inline void film_unpack(const unsigned char *a, int *p, int bpp)
+FILM_INLINE void film_unpack(const unsigned char *a, int *p, int bpp)
 {
     if (bpp == 10) {
         p[0] = (a[1] << 2) | (a[0] >> 6);
@@ -170,7 +174,7 @@ static inline void film_unpack(const unsigned char *a, int *p, int bpp)
     }
 }
 
-static inline void film_pack(unsigned char *a, const int *p, int bpp)
+FILM_INLINE void film_pack(unsigned char *a, const int *p, int bpp)
 {
     if (bpp == 10) {
         a[1] = p[0] >> 2;
@@ -208,7 +212,7 @@ static inline void film_pack(unsigned char *a, const int *p, int bpp)
     }
 }
 
-static inline int film_clip(int v, int lo, int hi)
+FILM_INLINE int film_clip(int v, int lo, int hi)
 {
     return v < lo ? lo : (v > hi ? hi : v);
 }
@@ -222,9 +226,9 @@ static inline int film_clip(int v, int lo, int hi)
  * grain   : 0 aucun, 1 leger, 2 normal, 3 fort ; vignette : 0..3
  * vcol    : tableau de rowpix/2 entiers (gains de colonne), requis si vignette > 0
  */
-static void film_process(unsigned char *raw, int rowlen, int rows, int rowpix, int bpp,
-                         int black, int white, const int *cfa, const film_profile *p,
-                         int grain, int vignette, unsigned seed, int *vcol)
+FILM_INLINE void film_process_bpp(unsigned char *raw, int rowlen, int rows, int rowpix, const int bpp,
+                                 int black, int white, const int *cfa, const film_profile *p,
+                                 int grain, int vignette, unsigned seed, int *vcol)
 {
     const int s = bpp - 10;
     const int chunk_px = bpp == 12 ? 4 : 8;
@@ -232,6 +236,7 @@ static void film_process(unsigned char *raw, int rowlen, int rows, int rowpix, i
     const int w = (rowpix / chunk_px) * chunk_px / 2, h = rows / 2, vmax = white - black;
     const int k = film_vig_k[vignette & 3];
     int qy, qx, j, c;
+    const int c0 = cfa[0], c1 = cfa[1], c2 = cfa[2], c3 = cfa[3];
 
     if (vignette)
         for (qx = 0; qx < w; qx++) vcol[qx] = film_vig_gain(qx, w, k);
@@ -252,7 +257,7 @@ static void film_process(unsigned char *raw, int rowlen, int rows, int rowpix, i
                 int R, G1, G2, B, r, g1, g2, bl, g, o[3], det, o0, o1, o2;
                 px[0] = &a[2 * j]; px[1] = &a[2 * j + 1];
                 px[2] = &b[2 * j]; px[3] = &b[2 * j + 1];
-                R = *px[cfa[0]]; G1 = *px[cfa[1]]; G2 = *px[cfa[2]]; B = *px[cfa[3]];
+                R = *px[c0]; G1 = *px[c1]; G2 = *px[c2]; B = *px[c3];
 
                 r  = film_clip(R - black, 0, vmax);
                 g1 = film_clip(G1 - black, 0, vmax);
@@ -291,15 +296,29 @@ static void film_process(unsigned char *raw, int rowlen, int rows, int rowpix, i
                 o1 = (o[1] * (1 << s) + 8) >> 4;
                 o2 = (o[2] * (1 << s) + 8) >> 4;
                 det = (G1 - G2) >> 1;
-                if (R  > black) *px[cfa[0]] = film_clip(o0 + black, 0, white);
-                if (G1 > black) *px[cfa[1]] = film_clip(o1 + det + black, 0, white);
-                if (G2 > black) *px[cfa[2]] = film_clip(o1 - det + black, 0, white);
-                if (B  > black) *px[cfa[3]] = film_clip(o2 + black, 0, white);
+                if (R  > black) *px[c0] = film_clip(o0 + black, 0, white);
+                if (G1 > black) *px[c1] = film_clip(o1 + det + black, 0, white);
+                if (G2 > black) *px[c2] = film_clip(o1 - det + black, 0, white);
+                if (B  > black) *px[c3] = film_clip(o2 + black, 0, white);
             }
             film_pack(s0, a, bpp);
             film_pack(s1, b, bpp);
         }
     }
+}
+
+
+/* Une copie de la boucle par format RAW : bpp et les decalages deviennent des constantes. */
+static void film_process(unsigned char *raw, int rowlen, int rows, int rowpix, int bpp,
+                         int black, int white, const int *cfa, const film_profile *p,
+                         int grain, int vignette, unsigned seed, int *vcol)
+{
+    if (bpp == 10)
+        film_process_bpp(raw, rowlen, rows, rowpix, 10, black, white, cfa, p, grain, vignette, seed, vcol);
+    else if (bpp == 12)
+        film_process_bpp(raw, rowlen, rows, rowpix, 12, black, white, cfa, p, grain, vignette, seed, vcol);
+    else
+        film_process_bpp(raw, rowlen, rows, rowpix, 14, black, white, cfa, p, grain, vignette, seed, vcol);
 }
 
 #endif

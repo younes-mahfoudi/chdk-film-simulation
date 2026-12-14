@@ -1,3 +1,43 @@
+diff --git a/CHDK/LANG/english.lng b/CHDK/LANG/english.lng
+index 340ad60..e13c3af 100644
+--- a/CHDK/LANG/english.lng
++++ b/CHDK/LANG/english.lng
+@@ -825,3 +825,15 @@
+ 685 "Write EV histogram log"
+ 686 "ETTR over exp. %"
+ 687 "Save for each image"
++// /* FILM_MODULE */
++688 "Film simulation"
++689 "Enable"
++690 "Film stock"
++691 "Grain"
++692 "Vignetting"
++693 "Processing time"
++694 "Light"
++695 "Medium"
++696 "Strong"
++697 "(none)"
++698 "error"
+diff --git a/CHDK/LANG/french.lng b/CHDK/LANG/french.lng
+index 99019ec..058789f 100644
+--- a/CHDK/LANG/french.lng
++++ b/CHDK/LANG/french.lng
+@@ -534,3 +534,15 @@
+ 451 "Reset fichiers"
+ 452 "Redémarre le photoscope..."
+ 453 "Forcer le flash manuellement"
++// /* FILM_MODULE */
++688 "Simulation pellicule"
++689 "Activer"
++690 "Pellicule"
++691 "Grain"
++692 "Vignettage"
++693 "Temps de calcul"
++694 "Léger"
++695 "Moyen"
++696 "Fort"
++697 "(aucune)"
++698 "erreur"
 diff --git a/core/conf.c b/core/conf.c
 index fdc3457..3762df1 100644
 --- a/core/conf.c
@@ -25,7 +65,7 @@ index fdc3457..3762df1 100644
  }
  
 diff --git a/core/gui.c b/core/gui.c
-index 85b8052..939abf8 100644
+index 85b8052..922a2ac 100644
 --- a/core/gui.c
 +++ b/core/gui.c
 @@ -1337,6 +1337,40 @@ static CMenuItem curve_submenu_items[] = {
@@ -36,7 +76,7 @@ index 85b8052..939abf8 100644
 +static const char* gui_film_film_enum(int change, __attribute__ ((unused))int arg)
 +{
 +    int n = libfilm->film_count();
-+    if (n <= 0) return "(none)";
++    if (n <= 0) return lang_str(LANG_MENU_FILM_NONE);
 +    if (conf.film_index < 0 || conf.film_index >= n) conf.film_index = 0;
 +    gui_enum_value_change(&conf.film_index, change, n);
 +    return libfilm->film_name(conf.film_index);
@@ -46,25 +86,25 @@ index 85b8052..939abf8 100644
 +{
 +    static char buf[16];
 +    int ms = libfilm->film_last_ms();
-+    if (ms < 0) return "error";
++    if (ms < 0) return lang_str(LANG_MENU_FILM_ERROR);
 +    sprintf(buf, "%d ms", ms);
 +    return buf;
 +}
 +
-+static const char* gui_film_grain_modes[] = { "Off", "Light", "Normal", "Strong" };
-+static const char* gui_film_vig_modes[] = { "Off", "Light", "Medium", "Strong" };
++static const char* gui_film_grain_modes[] = { "Off", (char*)LANG_MENU_FILM_LIGHT, "Normal", (char*)LANG_MENU_FILM_STRONG };
++static const char* gui_film_vig_modes[] = { "Off", (char*)LANG_MENU_FILM_LIGHT, (char*)LANG_MENU_FILM_MEDIUM, (char*)LANG_MENU_FILM_STRONG };
 +
 +static CMenuItem film_submenu_items[] = {
-+    MENU_ITEM   (0x5c,(int)"Enable",                       MENUITEM_BOOL,      &conf.film_enable,      0 ),
-+    MENU_ITEM   (0x85,(int)"Film stock",                   MENUITEM_ENUM,      gui_film_film_enum,     &conf.film_index ),
-+    MENU_ENUM2  (0x5f,(int)"Grain",                        &conf.film_grain,   gui_film_grain_modes ),
-+    MENU_ENUM2  (0x5f,(int)"Vignetting",                   &conf.film_vignette, gui_film_vig_modes ),
-+    MENU_ITEM   (0x5f,(int)"Processing time",              MENUITEM_ENUM,      gui_film_time_enum,     0 ),
++    MENU_ITEM   (0x5c,LANG_MENU_FILM_ENABLE,                  MENUITEM_BOOL,      &conf.film_enable,      0 ),
++    MENU_ITEM   (0x85,LANG_MENU_FILM_STOCK,                   MENUITEM_ENUM,      gui_film_film_enum,     &conf.film_index ),
++    MENU_ENUM2  (0x5f,LANG_MENU_FILM_GRAIN,                   &conf.film_grain,   gui_film_grain_modes ),
++    MENU_ENUM2  (0x5f,LANG_MENU_FILM_VIGNETTE,                &conf.film_vignette, gui_film_vig_modes ),
++    MENU_ITEM   (0x5f,LANG_MENU_FILM_TIME,                    MENUITEM_ENUM,      gui_film_time_enum,     0 ),
 +    MENU_ITEM   (0x51,LANG_MENU_BACK,                      MENUITEM_UP,        0,                      0 ),
 +    {0}
 +};
 +
-+static CMenu film_submenu = {0x85,(int)"Film simulation", film_submenu_items };
++static CMenu film_submenu = {0x85,LANG_MENU_FILM_TITLE, film_submenu_items };
 +
  #endif
  
@@ -74,10 +114,36 @@ index 85b8052..939abf8 100644
  #ifdef OPT_CURVES
      MENU_ITEM   (0x85,LANG_MENU_CURVE_PARAM,                MENUITEM_SUBMENU,       &curve_submenu,                     0 ),
 +    /* FILM_MODULE */
-+    MENU_ITEM   (0x85,(int)"Film simulation",          MENUITEM_SUBMENU,       &film_submenu,                      0 ),
++    MENU_ITEM   (0x85,LANG_MENU_FILM_TITLE,              MENUITEM_SUBMENU,       &film_submenu,                      0 ),
  #endif
      MENU_ITEM   (0x5b,LANG_MENU_CLEAR_OVERRIDE_VALUES,      MENUITEM_BOOL,          &conf.clear_override,               0 ),
      MENU_ITEM   (0x51,LANG_MENU_BACK,                       MENUITEM_UP,        0,                                  0 ),
+diff --git a/core/gui_lang.h b/core/gui_lang.h
+index 1b996ec..b0e2c08 100644
+--- a/core/gui_lang.h
++++ b/core/gui_lang.h
+@@ -816,7 +816,20 @@
+ #define LANG_MENU_RAW_EV_HISTO_ETTR_PCT         686
+ #define LANG_MENU_RAW_EV_HISTO_SAVE_FOR_IMG     687
+ 
+-#define GUI_LANG_ITEMS                          687
++/* FILM_MODULE */
++#define LANG_MENU_FILM_TITLE                    688
++#define LANG_MENU_FILM_ENABLE                   689
++#define LANG_MENU_FILM_STOCK                    690
++#define LANG_MENU_FILM_GRAIN                    691
++#define LANG_MENU_FILM_VIGNETTE                 692
++#define LANG_MENU_FILM_TIME                     693
++#define LANG_MENU_FILM_LIGHT                    694
++#define LANG_MENU_FILM_MEDIUM                   695
++#define LANG_MENU_FILM_STRONG                   696
++#define LANG_MENU_FILM_NONE                     697
++#define LANG_MENU_FILM_ERROR                    698
++
++#define GUI_LANG_ITEMS                          698
+ 
+ //-------------------------------------------------------------------
+ extern void gui_lang_init();
 diff --git a/core/modules.c b/core/modules.c
 index 074039a..ab71ccf 100644
 --- a/core/modules.c
@@ -200,7 +266,7 @@ index 13caea7..bc761bd 100644
  
  extern Conf conf;
 diff --git a/modules/Makefile b/modules/Makefile
-index fe9dcd7..179fe85 100644
+index fe9dcd7..3642e1d 100644
 --- a/modules/Makefile
 +++ b/modules/Makefile
 @@ -15,7 +15,7 @@ FLTS=$Ofselect.flt $Oedgeovr.flt $Ocurves.flt $Ompopup.flt $Opalette.flt $Ogrids
@@ -212,7 +278,19 @@ index fe9dcd7..179fe85 100644
  
  # Include optional rules for user defined modules
  # Can be used to add additional modules to FLTS and add the rules to build them
-@@ -59,6 +59,7 @@ $Ozebra.flt: $Ozebra.o
+@@ -38,6 +38,11 @@ $O%.o: games/%.c
+ 	@echo $< '->' $@
+ 	$(CC) $(CFLAGS) -nostdinc -c -o $@ $<
+ 
++# FILM_FAST
++$Ofilm.o: film.c film_core.h
++	@echo $< '->' $@
++	$(CC) $(CFLAGS) -marm -O2 -nostdinc -c -o $@ $<
++
+ $Onothumb.o: nothumb.c
+ 	@echo $< '->' $@
+ 	$(CC) $(CFLAGS) -marm -nostdinc -c -o $@ $<
+@@ -59,6 +64,7 @@ $Ozebra.flt: $Ozebra.o
  $Ohisto.flt: $Ohistogram.o
  $Oshothist.flt: $Oshot_histogram.o
  $Ocurves.flt: $Ocurves.o
